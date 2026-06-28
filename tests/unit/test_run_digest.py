@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from uuid import uuid4
 
-from app.narrative.digest import digest
+from app.narrative.digest import _Candidate, digest
 from app.narrative.service import get_run_timeline
 from tests.fixtures.narrative.run_factory import build_persisted_run, fixed_uuid
 
@@ -26,7 +27,8 @@ def test_digest_detects_ranked_behavioral_turning_points() -> None:
     result = digest(timeline)
 
     assert result.summary == (
-        "The run centered on rising safety needs across the group before Ari headed toward shelter."
+        "The run centered on rising safety needs across the group before the run ended after "
+        "Ari headed toward shelter."
     )
     assert 3 <= len(result.beats) <= 5
     assert [beat.beat_type for beat in result.beats][0] == "start"
@@ -90,3 +92,27 @@ def test_digest_is_byte_identical_across_reconstruction() -> None:
     assert _bytes(first) == _bytes(second)
     assert _bytes(first) == _bytes(digest(reordered))
     assert _bytes(first) == _golden_bytes()
+
+
+def test_digest_summary_end_clause_is_lowercase() -> None:
+    fixture = build_persisted_run()
+    timeline = get_run_timeline(fixture.run_id, engine=fixture.engine).model_copy(deep=True)
+    for scene in timeline.scenes:
+        scene.events = [event for event in scene.events if event.event_type != "action"]
+
+    summary = digest(timeline).summary
+
+    assert " before " in summary
+    after = summary.split(" before ", 1)[1]
+    assert after[:1].islower(), summary
+
+
+def test_candidate_rank_key_handles_none_agent_id_on_tie() -> None:
+    nameless = _Candidate("need_change", 5, "A.", 100, None, ("e1",))
+    named = _Candidate("need_change", 5, "B.", 100, uuid4(), ("e2",))
+
+    ordered = sorted([named, nameless], key=lambda candidate: candidate.rank_key)
+
+    assert len(ordered) == 2
+    assert ordered == sorted(ordered, key=lambda candidate: candidate.rank_key)
+    assert ordered[0] is nameless

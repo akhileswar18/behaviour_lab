@@ -40,7 +40,7 @@ class _Candidate:
             -self.score,
             self.tick_number,
             _BEAT_PRIORITIES[self.beat_type],
-            str(self.agent_id or ""),
+            "" if self.agent_id is None else str(self.agent_id),
             first_evidence,
         )
 
@@ -260,7 +260,8 @@ def _stable_candidate(timeline: RunTimeline, events: list[TimelineEvent]) -> _Ca
 def _summary(candidates: list[_Candidate], end: _Candidate) -> str:
     need = next((candidate for candidate in candidates if candidate.beat_type == "need_change"), None)
     if need:
-        end_phrase = end.text.removeprefix("The run ended after ").removesuffix(".")
+        end_phrase = end.text.removesuffix(".")
+        end_phrase = end_phrase[0].lower() + end_phrase[1:] if end_phrase else end_phrase
         if " across " in need.text:
             need_clause = need.text.split(" across ", 1)[0].lower()
             if need_clause.endswith(" rose"):

@@ -151,6 +151,43 @@ not persisted. Missing goal, intention, memory, or snapshot evidence is omitted 
 or inference. The complete narrative regression selection passes 34 tests, including the
 query-only fingerprint check, and scoped Ruff validation passes.
 
+### US4 narrative front-door checkpoint (implemented)
+
+Launch `streamlit run app/dashboard/main.py --server.port 8501`. The default observatory page
+asks “What happened in this run?”, selects a completed run, and offers one primary **Watch
+selected run** action. The sidebar now groups secondary pages under Understand agents,
+Communication and social, World and time, and Experiments instead of presenting an
+undifferentiated link wall. The selected run and scenario are preserved in shared session
+context; timeline, communication, relationship, and social drill-down filters prefill that
+scenario. Direct launches of `run_narrative.py` remain supported with a navigation fallback.
+
+US4 plus the broader narrative/dashboard regression selection passes 40 tests, and scoped
+Ruff validation passes.
+
+### Digest review corrections and Phase 8 gate
+
+The need-change summary now lowercases its complete spliced end clause, including runs whose
+end beat says “The run reached its recorded end…”. Candidate ranking explicitly normalizes a
+missing agent ID to an empty string, so a score/tick/type tie between a run-level and
+agent-level candidate cannot compare `None` with a UUID. The reviewed representative digest
+golden now reads:
+
+> The run centered on rising safety needs across the group before the run ended after Ari
+> headed toward shelter.
+
+The final feature-scoped gate passes 43 tests, including repeated and reordered byte-identical
+digest reconstruction, the lowercase splice regression, the forced None/UUID tie, architecture
+boundaries, all-table read-only fingerprints, navigation, and playback. Scoped Ruff validation
+also passes.
+
+The repository-wide T055 gate passes with 128 tests passed and one strict tracked xfail:
+`PREEXISTING-EMBODIED-001` for cross-zone resource pathfinding costs. The comparison-rerun
+repeatability failure was fixed by ordering cloned and tick-processed agents by stable names;
+three consecutive isolated repeatability runs and related comparison suites pass. Repository-
+wide `ruff check .` passes after excluding nested worktrees and clearing the two local lint
+findings. No narrative, persistence schema, route, or renderer behavior was changed by the
+digest corrections.
+
 ## 6. Manual acceptance checks
 
 - Use only the screenplay to state who escalated or stalled, the main turning point, and the

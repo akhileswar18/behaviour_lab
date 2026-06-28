@@ -4,6 +4,8 @@ from typing import Any
 
 import streamlit as st
 
+from app.dashboard.navigation import CONTEXT_SCENARIO_KEY
+
 
 EVENT_TYPES = [
     "",
@@ -114,7 +116,11 @@ def agent_intelligence_filters(
 
 
 def observatory_filters(prefix: str = "observatory") -> dict[str, Any]:
-    scenario_id = st.text_input("Scenario ID", key=f"{prefix}_scenario_id")
+    scenario_id = st.text_input(
+        "Scenario ID",
+        value=str(st.session_state.get(CONTEXT_SCENARIO_KEY, "")),
+        key=f"{prefix}_scenario_id",
+    )
     agent_id = st.text_input("Agent ID (optional)", key=f"{prefix}_agent_id")
     zone_id = st.text_input("Zone ID (optional)", key=f"{prefix}_zone_id")
     left, right = st.columns(2)
