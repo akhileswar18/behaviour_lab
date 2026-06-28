@@ -15,6 +15,10 @@ def _bytes(result) -> bytes:
     return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
+def _golden_bytes() -> bytes:
+    return GOLDEN.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
+
+
 def test_digest_detects_ranked_behavioral_turning_points() -> None:
     fixture = build_persisted_run()
     timeline = get_run_timeline(fixture.run_id, engine=fixture.engine)
@@ -85,4 +89,4 @@ def test_digest_is_byte_identical_across_reconstruction() -> None:
 
     assert _bytes(first) == _bytes(second)
     assert _bytes(first) == _bytes(digest(reordered))
-    assert _bytes(first) == GOLDEN.read_bytes()
+    assert _bytes(first) == _golden_bytes()

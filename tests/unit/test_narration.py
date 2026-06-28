@@ -11,6 +11,10 @@ GOLDEN = Path("tests/fixtures/narrative/representative_narration.txt")
 NUMERIC_TOKEN = re.compile(r"(?<![A-Za-z])\d+(?:\.\d+)?")
 
 
+def _golden_bytes() -> bytes:
+    return GOLDEN.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
+
+
 def _lines(timeline) -> list[str]:
     return [event.narration for scene in timeline.scenes for event in scene.events]
 
@@ -47,4 +51,4 @@ def test_narration_is_byte_identical_across_reconstruction() -> None:
     ) + "\n"
 
     assert first.encode("utf-8") == second.encode("utf-8")
-    assert first.encode("utf-8") == GOLDEN.read_bytes()
+    assert first.encode("utf-8") == _golden_bytes()
