@@ -139,6 +139,10 @@ uvicorn app.api.main:app --reload --port 8000
 streamlit run app/dashboard/main.py --server.port 8501
 ```
 
+The observatory opens with **Watch selected run** as its primary action. Choose a completed
+run to see its deterministic digest and chronological screenplay. Existing analysis pages
+remain available in the sidebar under purpose-based groups.
+
 ### 6. Run a simulation
 
 ```powershell
@@ -189,6 +193,7 @@ curl -X POST http://127.0.0.1:8000/scenarios/<scenario_id>/compare-rerun `
 
 | Page | What it shows |
 |---|---|
+| **Watch a run** | Deterministic digest, 3-5 turning points, screenplay playback, tick scrubbing, state trajectories, and per-event internals |
 | **Agents** | Live needs, active goal, active intention, zone, inventory, decision rationale |
 | **Goals** | Goal status and plan history across ticks |
 | **Zones** | Occupancy, local resource opportunities |
@@ -197,6 +202,22 @@ curl -X POST http://127.0.0.1:8000/scenarios/<scenario_id>/compare-rerun `
 | **Relationships** | Trust, affinity, stance, and how they shift after each interaction |
 | **Timeline** | Causal chain: need pressure → goal formation → plan change → world effect |
 | **Comparison** | Side-by-side deltas between baseline and variant runs |
+
+### Run narrative workflow
+
+1. Complete a scenario run through `POST /scenarios/{id}/run`.
+2. Open the dashboard and choose the run under **Completed run to watch**.
+3. Select **Watch selected run**.
+4. Read the one-sentence digest and its 3-5 turning-point beats.
+5. Play, pause, change speed, or scrub directly to a tick.
+6. Open **Inspect event internals** to see only persisted evidence such as needs, decision
+   provenance, goal/intention, memories, location, inventory, and state deltas.
+7. Use the grouped detail pages for deeper agent, social, world, timeline, or comparison
+   analysis. Compatible views retain the selected scenario context.
+
+Narration and digest reconstruction are rule-based and deterministic. They make no model or
+network calls, do not mutate simulation state, and can reconstruct historical completed runs
+from persisted data while the simulation is stopped.
 
 ---
 
