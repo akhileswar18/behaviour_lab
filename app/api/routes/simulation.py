@@ -125,7 +125,13 @@ def _clone_scenario_with_overrides(
     if source is None:
         raise HTTPException(status_code=404, detail="Source scenario not found")
 
-    source_agents = list(session.exec(select(Agent).where(Agent.scenario_id == source_scenario_id)))
+    source_agents = list(
+        session.exec(
+            select(Agent)
+            .where(Agent.scenario_id == source_scenario_id)
+            .order_by(Agent.name, Agent.id)
+        )
+    )
     source_zones = list(session.exec(select(Zone).where(Zone.scenario_id == source_scenario_id)))
     source_resources = list(session.exec(select(Resource).where(Resource.scenario_id == source_scenario_id)))
     source_goals = list(session.exec(select(Goal).where(Goal.scenario_id == source_scenario_id)))

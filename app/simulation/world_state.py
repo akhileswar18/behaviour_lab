@@ -14,7 +14,13 @@ def build_tick_context(session: Session, scenario_id: UUID, tick_number: int) ->
     settings = get_settings()
     recent_window = max(settings.recent_event_window, 1)
 
-    agents = list(session.exec(select(Agent).where(Agent.scenario_id == scenario_id)))
+    agents = list(
+        session.exec(
+            select(Agent)
+            .where(Agent.scenario_id == scenario_id)
+            .order_by(Agent.name, Agent.id)
+        )
+    )
     recent_events = list(
         session.exec(
             select(SimulationEvent)

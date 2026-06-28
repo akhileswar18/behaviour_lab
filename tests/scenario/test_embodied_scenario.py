@@ -3,7 +3,7 @@ from sqlmodel import Session, select
 from uuid import UUID
 
 from app.persistence.engine import get_engine
-from app.persistence.models import Agent, AgentStateSnapshot, Resource, Scenario, Zone
+from app.persistence.models import Agent, AgentStateSnapshot, Resource, Zone
 
 
 def test_embodied_live_observation_flow(phase3_seeded_client: TestClient) -> None:
