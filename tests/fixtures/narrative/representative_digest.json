@@ -1,0 +1,43 @@
+{
+  "beats": [
+    {
+      "agent_id": null,
+      "beat_id": "start:1:run:simulation_event:00000000-0000-0000-0000-000000000c80",
+      "beat_type": "start",
+      "beat_type_priority": 10,
+      "evidence_event_ids": [
+        "simulation_event:00000000-0000-0000-0000-000000000c80"
+      ],
+      "score": 100,
+      "text": "The run opened as a storm unfolded.",
+      "tick_number": 1
+    },
+    {
+      "agent_id": "00000000-0000-0000-0000-00000000012c",
+      "beat_id": "need_change:3:00000000-0000-0000-0000-00000000012c:state_snapshot:00000000-0000-0000-0000-0000000003eb",
+      "beat_type": "need_change",
+      "beat_type_priority": 30,
+      "evidence_event_ids": [
+        "state_snapshot:00000000-0000-0000-0000-0000000003eb",
+        "state_snapshot:00000000-0000-0000-0000-0000000003f5",
+        "state_snapshot:00000000-0000-0000-0000-0000000003ff"
+      ],
+      "score": 6800,
+      "text": "Safety needs rose across Ari, Ben, and Cy.",
+      "tick_number": 3
+    },
+    {
+      "agent_id": "00000000-0000-0000-0000-00000000012c",
+      "beat_id": "end:4:00000000-0000-0000-0000-00000000012c:simulation_event:00000000-0000-0000-0000-000000000d49",
+      "beat_type": "end",
+      "beat_type_priority": 90,
+      "evidence_event_ids": [
+        "simulation_event:00000000-0000-0000-0000-000000000d49"
+      ],
+      "score": 200,
+      "text": "The run ended after Ari headed toward shelter.",
+      "tick_number": 4
+    }
+  ],
+  "summary": "The run centered on rising safety needs across the group before Ari headed toward shelter."
+}

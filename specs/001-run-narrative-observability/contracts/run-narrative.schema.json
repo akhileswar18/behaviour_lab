@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run-narrative.schema.json",
+  "title": "RunTimeline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run", "agents", "scenes", "trajectories", "digest", "missing_field_summary"],
+  "properties": {
+    "contract_version": {"const": "1.0"},
+    "run": {
+      "type": "object",
+      "required": ["run_id", "scenario_id", "start_tick", "end_tick", "ticks_completed", "started_at", "ended_at", "boundary_source"],
+      "properties": {
+        "run_id": {"type": "string", "format": "uuid"},
+        "scenario_id": {"type": "string", "format": "uuid"},
+        "scenario_name": {"type": "string"},
+        "run_kind": {"type": "string"},
+        "variant_name": {"type": "string"},
+        "policy_mode": {"type": "string"},
+        "start_tick": {"type": "integer", "minimum": 0},
+        "end_tick": {"type": "integer", "minimum": 0},
+        "ticks_requested": {"type": "integer", "minimum": 0},
+        "ticks_completed": {"type": "integer", "minimum": 1},
+        "started_at": {"type": "string", "format": "date-time"},
+        "ended_at": {"type": "string", "format": "date-time"},
+        "boundary_source": {"enum": ["marker_events", "timestamp_fallback"]}
+      }
+    },
+    "agents": {"type": "array", "items": {"type": "object"}},
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tick_number", "events", "is_quiet", "agent_ids_present"],
+        "properties": {
+          "tick_number": {"type": "integer", "minimum": 0},
+          "events": {"type": "array", "items": {"$ref": "timeline-event.schema.json"}},
+          "is_quiet": {"type": "boolean"},
+          "agent_ids_present": {"type": "array", "items": {"type": "string", "format": "uuid"}, "uniqueItems": true}
+        }
+      },
+      "minItems": 1
+    },
+    "trajectories": {"type": "array", "items": {"type": "object"}},
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "beats", "algorithm_version"],
+      "properties": {
+        "summary": {"type": "string", "minLength": 2, "pattern": "[.!?]$"},
+        "beats": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["beat_id", "tick_number", "beat_type", "text", "score_basis_points", "evidence_event_ids"],
+            "properties": {
+              "beat_id": {"type": "string"},
+              "tick_number": {"type": "integer", "minimum": 0},
+              "beat_type": {"type": "string"},
+              "agent_id": {"type": ["string", "null"], "format": "uuid"},
+              "text": {"type": "string", "minLength": 2},
+              "score_basis_points": {"type": "integer"},
+              "evidence_event_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+            }
+          }
+        },
+        "algorithm_version": {"const": "1.0"}
+      }
+    },
+    "missing_field_summary": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+  }
+}

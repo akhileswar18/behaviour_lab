@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "timeline-event.schema.json",
+  "title": "TimelineEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "run_id",
+    "scenario_id",
+    "tick_number",
+    "event_type",
+    "event_subtype",
+    "event_type_priority",
+    "created_at",
+    "source_type",
+    "source_id",
+    "narration",
+    "internals"
+  ],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "format": "uuid"},
+    "scenario_id": {"type": "string", "format": "uuid"},
+    "tick_number": {"type": "integer", "minimum": 0},
+    "event_type": {
+      "enum": ["world_context", "planning", "decision", "action", "communication", "consequence", "state_change", "system"]
+    },
+    "event_subtype": {"type": "string", "minLength": 1},
+    "event_type_priority": {"type": "integer", "minimum": 10, "maximum": 80},
+    "created_at": {"type": "string", "format": "date-time"},
+    "source_type": {"enum": ["message", "decision_log", "simulation_event", "state_snapshot"]},
+    "source_id": {"type": "string", "format": "uuid"},
+    "actor_agent_id": {"type": ["string", "null"], "format": "uuid"},
+    "actor_name": {"type": ["string", "null"]},
+    "target_agent_id": {"type": ["string", "null"], "format": "uuid"},
+    "target_name": {"type": ["string", "null"]},
+    "intent": {"type": ["string", "null"]},
+    "emotional_tone": {"type": ["string", "null"]},
+    "action": {"type": ["string", "null"]},
+    "normalized_content": {"type": ["string", "null"]},
+    "narration": {"type": "string", "minLength": 2, "pattern": "[.!?]$"},
+    "internals": {"$ref": "#/$defs/EventInternals"}
+  },
+  "$defs": {
+    "EventInternals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["memory_influences", "candidate_actions", "state_deltas", "recorded_fields", "unavailable_fields", "source_references"],
+      "properties": {
+        "needs": {"type": ["object", "null"], "additionalProperties": {"type": "number"}},
+        "risk": {"type": ["number", "null"]},
+        "risk_tolerance": {"type": ["number", "null"]},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "decision_source": {"type": ["string", "null"]},
+        "parser_status": {"type": ["string", "null"]},
+        "fallback_reason": {"type": ["string", "null"]},
+        "goal": {"type": ["object", "null"]},
+        "intention": {"type": ["object", "null"]},
+        "rationale": {"type": ["string", "null"]},
+        "memory_influences": {"type": "array", "items": {"type": "object"}},
+        "candidate_actions": {"type": "array", "items": {"type": "string"}},
+        "chosen_action": {"type": ["string", "null"]},
+        "mood": {"type": ["string", "null"]},
+        "emotional_tone": {"type": ["string", "null"]},
+        "location": {"type": ["object", "null"]},
+        "inventory": {"type": ["object", "null"], "additionalProperties": {"type": "integer"}},
+        "state_deltas": {"type": "object", "additionalProperties": {"type": "object"}},
+        "persona_factors": {"type": "object"},
+        "relationship_factors": {"type": "object"},
+        "world_factors": {"type": "object"},
+        "recorded_fields": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "unavailable_fields": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "source_references": {"type": "array", "items": {"type": "object"}}
+      }
+    }
+  }
+}
