@@ -1,0 +1,13 @@
+The world shifted as a storm unfolded.
+Ari chose to warn.
+Ari urgently warned Ben.
+The simulation run began.
+Ari chose to move.
+Ari headed toward shelter.
+Ari's safety need rose.
+Ben's safety need rose.
+Cy's safety need rose.
+Ari's inventory changed.
+Ben's inventory changed.
+Cy's inventory changed.
+The simulation run ended.
