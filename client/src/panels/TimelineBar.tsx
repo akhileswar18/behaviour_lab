@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react";
+
 import type { PlaybackSpeed } from "../types/world";
+import type { NowFeedRow, TimelineMarker, TimelineMarkerKind } from "./timelineEvents";
 
 interface TimelineBarProps {
   currentTick: number;
@@ -16,6 +19,31 @@ interface TimelineBarProps {
   onSetPlaybackSpeed: (speed: PlaybackSpeed) => void;
   onScrub: (index: number) => void;
   onToggleFollowSelectedAgent: () => void;
+  markers?: TimelineMarker[];
+  feed?: NowFeedRow[];
+}
+
+const MARKER_STYLE: Record<TimelineMarkerKind, { label: string; color: string; shape: "dot" | "square" | "diamond" | "ring" }> = {
+  message: { label: "message", color: "#5B9DF5", shape: "dot" },
+  conflict: { label: "conflict", color: "#F2734D", shape: "square" },
+  resource: { label: "resource change", color: "#F5B544", shape: "diamond" },
+  fallback: { label: "LLM fallback", color: "#C3CFDD", shape: "ring" },
+};
+
+const TAG_COLOR: Record<NowFeedRow["tag"], string> = {
+  llm: "#7FE3D6",
+  deterministic: "#9AABC0",
+  fallback: "#F5C46A",
+  message: "#8DBBF8",
+};
+
+function markerShape(kind: TimelineMarkerKind): CSSProperties {
+  const { color, shape } = MARKER_STYLE[kind];
+  const base: CSSProperties = { width: 9, height: 9, display: "inline-block", boxSizing: "border-box" };
+  if (shape === "square") return { ...base, background: color, borderRadius: 2 };
+  if (shape === "diamond") return { ...base, background: color, transform: "rotate(45deg)" };
+  if (shape === "ring") return { ...base, border: `1.5px solid ${color}`, borderRadius: "50%", background: "#101b29" };
+  return { ...base, background: color, borderRadius: "50%" };
 }
 
 const SPEED_OPTIONS: PlaybackSpeed[] = [1, 2, 5];
@@ -36,6 +64,8 @@ export function TimelineBar({
   onSetPlaybackSpeed,
   onScrub,
   onToggleFollowSelectedAgent,
+  markers = [],
+  feed,
 }: TimelineBarProps) {
   const sliderValue = Math.max(
     0,
@@ -96,6 +126,16 @@ export function TimelineBar({
         }}
       >
         <div style={{ display: "grid", gap: 6 }}>
+          <div aria-label="Event markers" style={{ position: "relative", height: 12 }}>
+            {markers.map((marker) => (
+              <span
+                key={`${marker.tick}-${marker.kind}`}
+                aria-label={`t ${marker.tick} ${MARKER_STYLE[marker.kind].label}`}
+                title={`t ${marker.tick} · ${MARKER_STYLE[marker.kind].label}`}
+                style={{ position: "absolute", left: `${marker.percent}%`, top: 1, marginLeft: -4.5, ...markerShape(marker.kind) }}
+              />
+            ))}
+          </div>
           <input
             aria-label="Replay tick scrubber"
             type="range"
@@ -126,6 +166,44 @@ export function TimelineBar({
           ))}
         </div>
       </div>
+
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12, color: "#C3CFDD" }}>
+        {(Object.keys(MARKER_STYLE) as TimelineMarkerKind[]).map((kind) => (
+          <span key={kind} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={markerShape(kind)} />
+            {MARKER_STYLE[kind].label}
+          </span>
+        ))}
+      </div>
+
+      {feed ? (
+        <div aria-label="What happened this tick" style={{ display: "grid", fontSize: 13 }}>
+          {feed.length === 0 ? (
+            <div style={{ color: "#9fb3c8" }}>Nothing happened this tick.</div>
+          ) : (
+            feed.map((row, index) => (
+              <div
+                key={`${row.tick}-${row.actor}-${index}`}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "52px 70px minmax(0, 1fr) auto",
+                  gap: 10,
+                  padding: "6px 2px",
+                  borderTop: "1px solid #1C2532",
+                  alignItems: "center",
+                }}
+              >
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "#9AABC0" }}>t {row.tick}</span>
+                <span style={{ fontWeight: 600 }}>{row.actor}</span>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.text}</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: TAG_COLOR[row.tag] }}>
+                  {row.tag}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      ) : null}
     </footer>
   );
 }
