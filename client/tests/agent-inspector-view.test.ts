@@ -86,6 +86,7 @@ describe("inspector view model", () => {
     expect(view.lastDecision?.sourceLabel).toBe("llm · 840 ms");
     expect(view.lastDecision?.sourceKind).toBe("llm");
     expect(view.lastDecision?.tickNumber).toBe(142);
+    expect(view.lastDecision?.rationale).toBe("Hunger outranks mediating.");
     expect(view.memories.map((m) => m.relevanceLabel)).toEqual(["0.91", "0.74", "0.52"]);
   });
 

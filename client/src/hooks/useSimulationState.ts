@@ -107,7 +107,7 @@ function buildLastDecision(agent: AgentSnapshot): LastDecisionView | null {
   return {
     tickNumber: decision.tick_number,
     action: decision.action,
-    rationale: formatThoughtBubbleText(decision.rationale ?? ""),
+    rationale: decision.rationale ?? "",
     sourceKind,
     sourceLabel,
   };
