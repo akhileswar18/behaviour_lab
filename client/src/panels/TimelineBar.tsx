@@ -23,6 +23,9 @@ interface TimelineBarProps {
   feed?: NowFeedRow[];
 }
 
+const MARKER_LANE: Record<TimelineMarkerKind, number> = { message: 0, conflict: 1, resource: 2, fallback: 3 };
+const LANE_HEIGHT = 11;
+
 const MARKER_STYLE: Record<TimelineMarkerKind, { label: string; color: string; shape: "dot" | "square" | "diamond" | "ring" }> = {
   message: { label: "message", color: "#5B9DF5", shape: "dot" },
   conflict: { label: "conflict", color: "#F2734D", shape: "square" },
@@ -126,13 +129,13 @@ export function TimelineBar({
         }}
       >
         <div style={{ display: "grid", gap: 6 }}>
-          <div aria-label="Event markers" style={{ position: "relative", height: 12 }}>
+          <div aria-label="Event markers" style={{ position: "relative", height: LANE_HEIGHT * 4 }}>
             {markers.map((marker) => (
               <span
                 key={`${marker.tick}-${marker.kind}`}
                 aria-label={`t ${marker.tick} ${MARKER_STYLE[marker.kind].label}`}
                 title={`t ${marker.tick} · ${MARKER_STYLE[marker.kind].label}`}
-                style={{ position: "absolute", left: `${marker.percent}%`, top: 1, marginLeft: -4.5, ...markerShape(marker.kind) }}
+                style={{ position: "absolute", left: `${marker.percent}%`, top: 1 + MARKER_LANE[marker.kind] * LANE_HEIGHT, marginLeft: -4.5, ...markerShape(marker.kind) }}
               />
             ))}
           </div>

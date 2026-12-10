@@ -36,6 +36,8 @@ describe("TimelineBar markers and now feed", () => {
     expect(html).toContain('aria-label="t 1 message"');
     expect(html).toContain('aria-label="t 4 LLM fallback"');
     expect(html).toContain("left:75%");
+    expect(html).toContain("top:1px");
+    expect(html).toContain("top:34px");
     expect(html).toContain("resource change");
   });
 
