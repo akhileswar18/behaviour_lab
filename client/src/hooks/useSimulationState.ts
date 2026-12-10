@@ -32,6 +32,41 @@ export interface ConversationFeedView {
   message: string;
 }
 
+export interface DesireView {
+  label: string;
+  priorityLabel: string;
+}
+
+export interface IntentionView {
+  action: string;
+  target: string | null;
+  goal: string | null;
+  rationale: string;
+}
+
+export type DecisionSourceKind = "llm" | "deterministic" | "fallback";
+
+export interface LastDecisionView {
+  tickNumber: number;
+  action: string;
+  rationale: string;
+  sourceKind: DecisionSourceKind;
+  sourceLabel: string;
+}
+
+export interface MemoryView {
+  content: string;
+  relevanceLabel: string;
+}
+
+export interface TrustView {
+  name: string;
+  value: number;
+  percent: number;
+  valueLabel: string;
+  stance: string;
+}
+
 export interface SelectedAgentView {
   agent: AgentSnapshot;
   needs: NeedBarView[];
@@ -39,6 +74,69 @@ export interface SelectedAgentView {
   goalPriorityLabel: string;
   decisionLog: DecisionLogView[];
   conversationFeed: ConversationFeedView[];
+  desires: DesireView[];
+  intention: IntentionView | null;
+  lastDecision: LastDecisionView | null;
+  memories: MemoryView[];
+  trust: TrustView[];
+}
+
+const MAX_MEMORY_ROWS = 3;
+
+function signed(value: number): string {
+  return `${value >= 0 ? "+" : "-"}${Math.abs(value).toFixed(2)}`;
+}
+
+function buildLastDecision(agent: AgentSnapshot): LastDecisionView | null {
+  const decision = agent.last_decision;
+  if (!decision) {
+    return null;
+  }
+  const isFallback = decision.decision_source.startsWith("fallback") || Boolean(decision.fallback_reason);
+  const sourceKind: DecisionSourceKind = isFallback
+    ? "fallback"
+    : decision.decision_source === "llm"
+      ? "llm"
+      : "deterministic";
+  let sourceLabel: string = sourceKind;
+  if (sourceKind === "fallback" && decision.fallback_reason) {
+    sourceLabel = `fallback · ${decision.fallback_reason}`;
+  } else if (sourceKind === "llm" && typeof decision.latency_ms === "number") {
+    sourceLabel = `llm · ${decision.latency_ms} ms`;
+  }
+  return {
+    tickNumber: decision.tick_number,
+    action: decision.action,
+    rationale: decision.rationale ?? "",
+    sourceKind,
+    sourceLabel,
+  };
+}
+
+function buildCognition(agent: AgentSnapshot) {
+  const desires: DesireView[] = (agent.desires ?? []).map((goal) => ({
+    label: goal.goal_type,
+    priorityLabel: goal.priority.toFixed(2),
+  }));
+  const intention: IntentionView | null = agent.intention
+    ? {
+        action: agent.intention.action_type,
+        target: agent.intention.target_zone_name ?? null,
+        goal: agent.intention.goal_type ?? null,
+        rationale: agent.intention.rationale,
+      }
+    : null;
+  const memories: MemoryView[] = (agent.last_decision?.recalled_memories ?? [])
+    .slice(0, MAX_MEMORY_ROWS)
+    .map((memory) => ({ content: memory.content, relevanceLabel: memory.relevance_score.toFixed(2) }));
+  const trust: TrustView[] = (agent.relationships ?? []).map((rel) => ({
+    name: rel.target_name,
+    value: rel.trust,
+    percent: Math.round(Math.max(-1, Math.min(1, rel.trust)) * 100),
+    valueLabel: signed(rel.trust),
+    stance: rel.stance,
+  }));
+  return { desires, intention, lastDecision: buildLastDecision(agent), memories, trust };
 }
 
 function asPercent(value: number): number {
@@ -126,6 +224,7 @@ export function buildSelectedAgentView(
       rationale: formatThoughtBubbleText(decision.rationale ?? ""),
     })),
     conversationFeed,
+    ...buildCognition(normalizedAgent),
   };
 }
 

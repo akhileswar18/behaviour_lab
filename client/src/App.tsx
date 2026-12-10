@@ -7,7 +7,8 @@ import { useWebSocket } from "./hooks/useWebSocket";
 import { AgentDetailPanel } from "./panels/AgentDetailPanel";
 import { TimelineBar } from "./panels/TimelineBar";
 import { TopBar } from "./panels/TopBar";
-import type { PlaybackSpeed, ReplayResponse } from "./types/world";
+import { appendSnapshot, buildNowFeed, buildTimelineMarkers } from "./panels/timelineEvents";
+import type { PlaybackSpeed, ReplayResponse, WorldSnapshot } from "./types/world";
 
 export function App() {
   const simulation = useSimulationState();
@@ -23,6 +24,7 @@ export function App() {
   const baseUrl = useMemo(() => "http://127.0.0.1:8000", []);
   const replay = useReplay(baseUrl);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
+  const [liveHistory, setLiveHistory] = useState<WorldSnapshot[]>([]);
   const socketUrl = useMemo(
     () => (scenarioId ? `ws://127.0.0.1:8000/ws/simulation?scenario_id=${scenarioId}` : null),
     [scenarioId],
@@ -43,6 +45,16 @@ export function App() {
     () => buildSelectedAgentView(visibleSnapshot, selectedAgentId),
     [selectedAgentId, visibleSnapshot],
   );
+
+  useEffect(() => {
+    if (snapshot) {
+      setLiveHistory((history) => appendSnapshot(history, snapshot));
+    }
+  }, [snapshot]);
+
+  const timelineSnapshots = replay.mode === "replay" && replay.replay ? replay.replay.snapshots : liveHistory;
+  const timelineMarkers = useMemo(() => buildTimelineMarkers(timelineSnapshots), [timelineSnapshots]);
+  const nowFeed = useMemo(() => buildNowFeed(visibleSnapshot), [visibleSnapshot]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +197,8 @@ export function App() {
         onSetPlaybackSpeed={handlePlaybackSpeed}
         onScrub={replay.scrubToIndex}
         onToggleFollowSelectedAgent={replay.toggleFollowSelectedAgent}
+        markers={timelineMarkers}
+        feed={nowFeed}
       />
     </div>
   );
