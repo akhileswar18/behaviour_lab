@@ -30,6 +30,17 @@ function buildDetail(): SelectedAgentView {
     conversationFeed: [
       { tickNumber: 11, senderName: "Cyra", message: "Keeping my distance for now." },
     ],
+    desires: [{ label: "seek_safety", priorityLabel: "0.90" }],
+    intention: { action: "move", target: "Shelter", goal: "seek_safety", rationale: "Get away from Ben." },
+    lastDecision: {
+      tickNumber: 11,
+      action: "avoid",
+      rationale: "Keep distance from nearby peers.",
+      sourceKind: "fallback",
+      sourceLabel: "fallback · timeout",
+    },
+    memories: [{ content: "Ben shouted at me", relevanceLabel: "0.91" }],
+    trust: [{ name: "Ben", value: -0.3, percent: -30, valueLabel: "-0.30", stance: "wary" }],
   };
 }
 
@@ -40,17 +51,28 @@ describe("AgentDetailPanel", () => {
     expect(html).toContain("Select an agent in the world");
   });
 
-  it("renders needs bars, goal card, decisions, and conversation feed", () => {
+  it("renders needs, desires, intention, last decision, memories, trust and conversation", () => {
     const html = renderToStaticMarkup(<AgentDetailPanel detail={buildDetail()} />);
 
     expect(html).toContain("Cyra");
     expect(html).toContain("Hunger");
     expect(html).toContain("width:53%");
-    expect(html).toContain("maintain_context");
-    expect(html).toContain("Priority 0.40");
-    expect(html).toContain("T11: avoid");
-    expect(html).toContain("Cyra");
+    expect(html).toContain("seek_safety");
+    expect(html).toContain("p 0.90");
+    expect(html).toContain("move → Shelter");
+    expect(html).toContain("Last decision · t 11");
+    expect(html).toContain("fallback · timeout");
+    expect(html).toContain("avoid");
+    expect(html).toContain("Ben shouted at me");
+    expect(html).toContain("-0.30");
     expect(html).toContain("Keeping my distance for now.");
+  });
+
+  it("shows empty states when the server sends no cognition data", () => {
+    const detail = { ...buildDetail(), desires: [], intention: null, lastDecision: null, memories: [], trust: [] };
+    const html = renderToStaticMarkup(<AgentDetailPanel detail={detail} />);
+    expect(html).toContain("No active goals");
+    expect(html).toContain("No decision yet");
   });
 });
 

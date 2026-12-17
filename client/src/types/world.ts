@@ -67,6 +67,43 @@ export interface DecisionSummary {
   rationale: string;
 }
 
+export interface RecalledMemory {
+  memory_id: string;
+  content: string;
+  memory_type: string;
+  salience: number;
+  relevance_score: number;
+}
+
+export interface DecisionDetail {
+  tick_number: number;
+  action: string;
+  rationale: string;
+  confidence: number;
+  decision_source: string;
+  parser_status: string;
+  fallback_reason?: string | null;
+  latency_ms?: number | null;
+  recalled_memories: RecalledMemory[];
+}
+
+export interface IntentionSummary {
+  action_type: string;
+  status: string;
+  rationale: string;
+  goal_type?: string | null;
+  target_zone_name?: string | null;
+}
+
+export interface RelationshipSummary {
+  target_agent_id: string;
+  target_name: string;
+  trust: number;
+  affinity: number;
+  stance: string;
+  last_updated_tick: number;
+}
+
 export interface BubblePayload {
   content: string;
   tone?: string | null;
@@ -104,6 +141,10 @@ export interface AgentSnapshot {
   goal?: GoalSummary | null;
   recent_decisions: DecisionSummary[];
   spatial_context?: SpatialPerception | null;
+  desires?: GoalSummary[];
+  intention?: IntentionSummary | null;
+  last_decision?: DecisionDetail | null;
+  relationships?: RelationshipSummary[];
 }
 
 export interface WorldSnapshot {
